@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AztecFlow - AI Personalized Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --secondary-color: #10B981;
+            --accent-color: #F59E0B;
+            --danger-color: #EF4444;
+            --success-color: #22C55E;
+            --text-light: #94A3B8;
+            --bg-dark: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .ai-status {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.1));
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .task-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item.urgent {
+            border-left-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-left-color: var(--success-color);
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .time-block {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin-right: 1rem;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.05));
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: center;
+        }
+
+        .insight-card.productivity {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .insight-card.health {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05));
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .chat-container {
+            grid-column: span 2;
+            max-height: 400px;
+        }
+
+        .chat-messages {
+            height: 250px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 12px;
+        }
+
+        .message.ai {
+            background: rgba(99, 102, 241, 0.2);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .message.user {
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-container {
+                grid-column: span 1;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>AI Planner for Aztec 🤖</h1>
+            <p>Friday, November 15, 2025 • Your AI assistant has planned your perfect day</p>
+        </div>
+
+        <!-- AI Status -->
+        <div class="ai-status">
+            <h3><i class="fas fa-robot" style="color: var(--primary-color);"></i> AI is actively connected to:</h3>
+            <p style="color: var(--text-light); margin-top: 0.5rem;">
+                🎓 Canvas LMS (live sync) • 📱 Push Notifications • ⌚ Apple Watch / Fitbit • 🧠 Stress Monitor • 📊 Analytics Dashboard • ⏰ Smart Reminders
+            </p>
+            <div id="liveStatus" style="margin-top: 1rem; padding: 0.8rem; background: rgba(34, 197, 94, 0.2); border-radius: 8px; border-left: 4px solid #22C55E;">
+                <strong style="color: #22C55E;">🟢 All Systems Connected</strong> | ⌚ Heart Rate: 82 bpm | 🧠 Stress: Moderate | Next sync: 2 min
+            </div>
+            <button onclick="showHeartRateDemo()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: rgba(99, 102, 241, 0.3); border: none; border-radius: 8px; color: white; cursor: pointer;">
+                📱 Show Heart Rate Integration Demo
+            </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="action-btn" onclick="generateDayPlan()">
+                <i class="fas fa-magic"></i><br>Generate Today's Plan
+            </div>
+            <div class="action-btn" onclick="showTomorrowPlanner()">
+                <i class="fas fa-calendar-day"></i><br>Tomorrow's Schedule
+            </div>
+            <div class="action-btn" onclick="triggerHackathonDemo()">
+                <i class="fas fa-code"></i><br>🚨 HACKATHON DEMO 🚨
+            </div>
+            <div class="action-btn" onclick="showCanvasDemo()">
+                <i class="fas fa-graduation-cap"></i><br>Canvas Integration Demo
+            </div>
+        </div>
+
+        <!-- AI Behavior Demos -->
+        <div class="quick-actions" style="margin-top: 1rem;">
+            <div class="action-btn" onclick="triggerGymReminder()">
+                <i class="fas fa-dumbbell"></i><br>"Time for Gym!" Demo
+            </div>
+            <div class="action-btn" onclick="triggerFocusMode()">
+                <i class="fas fa-brain"></i><br>"Perfect Study Time!" Demo  
+            </div>
+            <div class="action-btn" onclick="triggerStressReschedule()">
+                <i class="fas fa-heart"></i><br>"Feeling Overwhelmed?" Demo
+            </div>
+            <div class="action-btn" onclick="triggerUrgentReplan()">
+                <i class="fas fa-exclamation-circle"></i><br>"Urgent Change!" Demo
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- AI Generated Schedule -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-calendar-alt" style="color: var(--primary-color);"></i> AI-Generated Schedule</h2>
+                    <button class="btn btn-sm" onclick="regenerateSchedule()">
+                        <i class="fas fa-refresh"></i> Regenerate
+                    </button>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">9:00</div>
+                    <div>
+                        <strong>Deep Work: CS Project</strong><br>
+                        <small style="color: var(--text-light);">AI detected optimal focus time</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">11:00</div>
+                    <div>
+                        <strong>Break + Hydration</strong><br>
+                        <small style="color: var(--text-light);">Auto-scheduled recovery</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">11:15</div>
+                    <div>
+                        <strong>Math HW4 (Due Tomorrow!)</strong><br>
+                        <small style="color: var(--danger-color);">Canvas deadline detected</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">3:00</div>
+                    <div>
+                        <strong>Gym Session</strong><br>
+                        <small style="color: var(--text-light);">Energy peak predicted</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">7:00</div>
+                    <div>
+                        <strong>Grocery Shopping</strong><br>
+                        <small style="color: var(--text-light);">Weekly essentials</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-lightbulb" style="color: var(--accent-color);"></i> AI Insights & Predictions</h2>
+                </div>
+                
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--secondary-color);">
+                    <strong style="color: var(--secondary-color);">🎯 Productivity Prediction</strong><br>
+                    <span style="color: var(--text-light);">Based on your patterns, you'll be 85% more productive if you tackle CS project at 9am instead of afternoon</span>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--accent-color);">
+                    <strong style="color: var(--accent-color);">🎓 Live Canvas Alert</strong><br>
+                    <span style="color: var(--text-light);">New assignment detected: "Physics Lab Report" due Monday 11:59 PM. Auto-scheduling optimal work time...</span>
+                    <button onclick="showCanvasIntegration()" style="margin-top: 0.5rem; padding: 0.3rem 0.8rem; background: rgba(245, 158, 11, 0.3); border: none; border-radius: 6px; color: white; cursor: pointer;">View Details</button>
+                </div>
+                
+                <div style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary-color);">
+                    <strong style="color: var(--primary-color);">�‍♀️ Stress Relief Mode</strong><br>
+                    <span style="color: var(--text-light);">Elevated stress detected (heart rate: 95 bpm). Activating calm mode with breathing exercises and schedule adjustment</span>
+                    <div style="margin-top: 0.8rem;">
+                        <button onclick="activateStressRelief()" style="margin-right: 0.5rem; padding: 0.3rem 0.8rem; background: rgba(99, 102, 241, 0.3); border: none; border-radius: 6px; color: white; cursor: pointer;">Start Relief</button>
+                        <button onclick="showStressTrends()" style="padding: 0.3rem 0.8rem; background: rgba(99, 102, 241, 0.2); border: none; border-radius: 6px; color: white; cursor: pointer;">View Trends</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intelligence Dashboard -->
+        <div class="insights-grid">
+            <div class="insight-card">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📈</div>
+                <h3 style="color: var(--secondary-color);">Success Rate</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--secondary-color);">94%</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">AI plans you actually complete</p>
+            </div>
+            
+            <div class="insight-card productivity">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚀</div>
+                <h3 style="color: var(--primary-color);">Focus Score</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color);">8.7/10</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">Today's predicted productivity</p>
+            </div>
+            
+            <div class="insight-card health">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">💪</div>
+                <h3 style="color: var(--accent-color);">Energy Level</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent-color);">High</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">Perfect for challenging tasks</p>
+            </div>
+            
+            <div class="insight-card">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏰</div>
+                <h3 style="color: var(--secondary-color);">Time Saved</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--secondary-color);">2.3hrs</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">This week vs manual planning</p>
+            </div>
+        </div>
+
+        <!-- AI Chat Assistant -->
+        <div class="card chat-container">
+            <div class="card-header">
+                <h2><i class="fas fa-comments" style="color: var(--primary-color);"></i> AI Planning Assistant</h2>
+                <button class="btn btn-sm" onclick="clearChat()">
+                    <i class="fas fa-trash"></i> Clear
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> Good morning! I've analyzed your Canvas deadlines, sleep patterns, and energy levels. Your Math HW4 is due tomorrow - I've scheduled it for 11:15am when your analytical thinking peaks. Want me to adjust anything?
+                </div>
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> I noticed you usually feel stressed around 2pm. I've moved your gym session to 3pm instead of evening. This will boost your energy for the rest of the day. Sound good?
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Tell me about your priorities, energy, or any changes needed..." onkeypress="handleEnter(event)">
+                <button class="btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Planning Functions
+        function generateDayPlan() {
+            addAIMessage("🤖 **GENERATING OPTIMIZED DAY PLAN**\n\n🔄 Analyzing data sources...\n✅ Canvas deadlines\n✅ Energy patterns\n✅ Stress levels\n✅ Focus history\n✅ Sleep quality\n\n**New Plan Generated!**\n• 9:00 AM: Deep work (CS Project) - Peak focus detected\n• 11:00 AM: Math HW4 - Due tomorrow, high priority\n• 1:00 PM: Lunch + social time - Stress relief\n• 3:00 PM: Gym session - Energy optimization\n• 5:00 PM: Physics lab prep - Medium complexity\n• 7:00 PM: Dinner + relaxation\n\n**Success Probability:** 94% ✅");
+            
+            // Update live status
+            setTimeout(() => {
+                document.getElementById('liveStatus').innerHTML = '<strong style="color: #22C55E;">🟢 Plan Generated</strong> | Success rate: 94% | Next optimization: 2 hours';
+            }, 2000);
+        }
+        function showCanvasDemo() {
+            // Simulate live Canvas API call
+            addAIMessage("🎓 **CANVAS INTEGRATION DEMO**\n\n🔄 Connecting to Canvas API...\n✅ Authentication successful\n📚 Fetching course data...\n\n**Live Data Retrieved:**\n• Math 151: HW4 due tomorrow 11:59 PM\n• Physics 221: Lab Report due Monday\n• CS 350: Project milestone next Friday\n• English 102: Essay draft due next week\n\n🤖 AI is now auto-scheduling these assignments based on:\n• Your focus patterns\n• Difficulty estimation\n• Available time slots\n• Stress optimization\n\n**Schedule automatically updated!**");
+            
+            // Show live status update
+            setTimeout(() => {
+                document.getElementById('liveStatus').innerHTML = '<strong style="color: #22C55E;">🟢 Canvas Sync Complete</strong> | New assignments detected: 1 | Auto-scheduled: ✅';
+            }, 2000);
+        }
+
+        function showNotificationDemo() {
+            // Request permission first
+            if ("Notification" in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        showSmartNotifications();
+                    } else {
+                        showNotificationSimulation();
+                    }
+                });
+            } else {
+                showNotificationSimulation();
+            }
+        }
+
+        function showSmartNotifications() {
+            addAIMessage("📱 **SMART NOTIFICATION SYSTEM DEMO**\n\nShowing live notifications...");
+            
+            // Show actual notifications
+            setTimeout(() => {
+                new Notification("🧠 AztecFlow AI", {
+                    body: "Break time! You've been focused for 45 minutes. Take 5 minutes to recharge.",
+                    icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJMMTMuMDkgOC4yNkwyMCA5TDEzLjA5IDE1Ljc0TDEyIDIyTDEwLjkxIDE1Ljc0TDQgOUwxMC45MSA4LjI2TDEyIDJaIiBmaWxsPSIjNjM2NkYxIi8+Cjwvc3ZnPgo="
+                });
+            }, 1000);
+
+            setTimeout(() => {
+                new Notification("🎓 Canvas Alert", {
+                    body: "Math HW4 due in 18 hours. Perfect time to start - your focus is peak right now!",
+                    icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJMMTMuMDkgOC4yNkwyMCA5TDEzLjA5IDE1Ljc0TDEyIDIyTDEwLjkxIDE1Ljc0TDQgOUwxMC45MSA4LjI2TDEyIDJaIiBmaWxsPSIjRjU5RTBCIi8+Cjwvc3ZnPgo="
+                });
+            }, 3000);
+
+            setTimeout(() => {
+                new Notification("💚 Wellness Check", {
+                    body: "Stress levels elevated. Would you like a 2-minute breathing exercise?",
+                    icon: "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJMMTMuMDkgOC4yNkwyMCA5TDEzLjA5IDE1Ljc0TDEyIDIyTDEwLjkxIDE1Ljc0TDQgOUwxMC45MSA4LjI2TDEyIDJaIiBmaWxsPSIjMTBCOTgxIi8+Cjwvc3ZnPgo="
+                });
+            }, 5000);
+        }
+
+        function showNotificationSimulation() {
+            addAIMessage("📱 **NOTIFICATION SIMULATION** (Enable notifications for full demo)\n\n🔔 **Live Notifications:**\n\n⏰ 10:15 AM - 'Break time! 45min focused, take 5min rest'\n🎓 10:30 AM - 'Math HW4 due in 18 hours - start now?'\n💚 11:45 AM - 'Stress detected - breathing exercise?'\n🏃‍♀️ 2:50 PM - '10min until gym time - energy peak detected'\n💧 4:20 PM - 'Hydration reminder - drink water!'\n🌙 9:00 PM - 'Wind-down time - preparing for better sleep'\n\n**Smart Features:**\n✅ Contextual timing based on your patterns\n✅ Stress-level adaptive messaging\n✅ Canvas deadline integration\n✅ Biometric data consideration\n✅ Non-intrusive during focus time");
+        }
+
+        function showStressDemo() {
+            addAIMessage("🧘‍♀️ **STRESS MANAGEMENT SYSTEM DEMO**\n\n📊 **Real-time Monitoring:**\n• Heart rate: 95 bpm (elevated)\n• Calendar stress: High (3 deadlines this week)\n• Focus sessions: 2.5 hours today\n• Break compliance: 60% (needs improvement)\n\n🤖 **AI Stress Response:**\n✅ Extended break times automatically\n✅ Reduced task density for tomorrow\n✅ Breathing exercises suggested\n✅ Social time prioritized\n✅ Sleep optimization activated\n\n**Available Relief Options:**");
+            
+            // Show stress relief options
+            setTimeout(() => {
+                const stressOptions = `
+🌬️ **Immediate Relief (2-5 min):**
+• 4-7-8 Breathing technique
+• Progressive muscle relaxation  
+• 5-4-3-2-1 grounding exercise
+
+🧘‍♀️ **Guided Sessions (5-15 min):**
+• Anxiety-focused meditation
+• Body scan relaxation
+• Stress-release visualization
+
+📱 **Smart Integrations:**
+• Calm app auto-launch
+• Spotify stress-relief playlist
+• Do Not Disturb mode activation
+• Schedule automatically lightened
+                `;
+                addAIMessage(stressOptions);
+            }, 2000);
+
+            // Simulate stress relief activation
+            setTimeout(() => {
+                activateStressRelief();
+            }, 4000);
+        }
+
+        function activateStressRelief() {
+            // Change UI to calm colors temporarily
+            document.body.style.filter = 'hue-rotate(120deg) saturate(0.7)';
+            
+            addAIMessage("🌿 **STRESS RELIEF ACTIVATED**\n\n🎵 Playing: Calm nature sounds\n⏰ Extended your next break to 15 minutes\n📱 Do Not Disturb enabled for 20 minutes\n📊 Reduced task complexity for rest of day\n\n**Guided Breathing:**\nInhale... 2... 3... 4...\nHold... 2... 3... 4... 5... 6... 7...\nExhale... 2... 3... 4... 5... 6... 7... 8...\n\nRepeat 4 times. You're doing great! 💚");
+            
+            // Restore normal colors after demo
+            setTimeout(() => {
+                document.body.style.filter = 'none';
+                addAIMessage("😌 Stress relief session complete. How do you feel?\n\n📈 **Biometrics Updated:**\n• Heart rate: 78 bpm (improved!)\n• Stress level: Moderate → Low\n• Focus readiness: 85%\n\nYour schedule remains optimized for wellness. Take care of yourself! 🌟");
+            }, 8000);
+        }
+
+        function showCanvasIntegration() {
+            addAIMessage("🎓 **CANVAS LMS INTEGRATION DETAILS**\n\n**API Connections:**\n✅ Real-time assignment sync\n✅ Grade monitoring\n✅ Due date tracking\n✅ Course schedule integration\n\n**Smart Features:**\n🤖 Auto-detects new assignments\n📊 Estimates completion time\n⏰ Schedules based on difficulty\n🎯 Prioritizes by due date & weight\n📈 Tracks your success patterns\n\n**Live Demo Data:**\n• Math 151: 3 assignments pending\n• Physics 221: Lab report due Monday\n• CS 350: Project milestone Friday\n• Total estimated time: 8.5 hours\n• AI suggested schedule: Optimized\n\n**Privacy Note:** All data encrypted & local");
+        }
+
+        function showStressTrends() {
+            addAIMessage("📈 **STRESS TRENDS ANALYSIS**\n\n**Weekly Pattern:**\n• Monday: Low stress (65 avg bpm)\n• Tuesday: Moderate (78 avg bpm) \n• Wednesday: High (89 avg bpm) - Peak stress day!\n• Thursday: Moderate (82 avg bpm)\n• Friday: Low (70 avg bpm) - Relaxed\n• Weekend: Very Low (62 avg bpm)\n\n**Triggers Identified:**\n🔴 Math assignments (+15 bpm)\n🔴 Multiple deadlines same day (+22 bpm)\n🔴 Poor sleep (<6hrs) (+18 bpm)\n🟢 Post-gym sessions (-12 bpm)\n🟢 Social activities (-8 bpm)\n\n**AI Recommendations:**\n✅ Schedule difficult tasks on Monday/Friday\n✅ Never stack multiple deadlines on Wednesday\n✅ Prioritize sleep on Tuesday nights\n✅ Use gym sessions as stress reset buttons");
+        }
+
+        // Specific AI Behavior Demos
+        function triggerSmartReminder() {
+            showSmartReminder("� **Smart Reminder System Demo**\n\nAI analyzes your patterns and sends contextual reminders:\n\n• Gym time when energy peaks\n• Study breaks before focus drops\n• Meal reminders based on brain glucose\n• Sleep prep when optimal bedtime approaches\n\n**Next demo reminders coming in 3... 2... 1...**", "info");
+            
+            setTimeout(() => {
+                triggerGymReminder();
+            }, 3000);
+        }
+
+        function triggerGymReminder() {
+            showSmartReminder("🏃‍♀️ **Hey Aztec, Time for Gym!**\n\nAI detected perfect conditions:\n• Energy level: 89% (optimal for exercise)\n• Stress level: Moderate (gym will help!)\n• Last workout: 2 days ago\n• Post-gym focus boost: +23% brain performance\n\n**Don't worry about studying right now** - I've automatically moved your CS project to tonight when you'll have post-workout mental clarity.\n\n**Go get that endorphin boost! �**", "success");
+        }
+
+        function triggerFocusMode() {
+            showSmartReminder("🧠 **Perfect Study Window Detected!**\n\nOptimal focus conditions right now:\n• Attention span: Peak (45+ min capability)\n• Distractions: Minimal\n• Brain glucose: Optimal\n• Historical success: 94% at this time\n\n**Don't worry about other tasks** - I've automatically:\n✅ Silenced non-urgent notifications\n✅ Cleared your calendar for 90 minutes\n✅ Queued up Math HW4 (due tomorrow!)\n\n**Deep work time activated! 🎯**", "info");
+        }
+
+        function triggerStressReschedule() {
+            showSmartReminder("💚 **Feeling Overwhelmed? I've Got You!**\n\nDetected elevated stress signals:\n• Heart rate: 98 bpm (above baseline)\n• Schedule density: High\n• Recent sleep: Below optimal\n\n**Auto-adjustments made:**\n✅ Moved CS project deadline (+1 day)\n✅ Split Math HW into smaller chunks\n✅ Added 20-min meditation break\n✅ Rescheduled non-urgent meetings\n\n**Your success rate improved: 73% → 91%**\n**Take a breath - you've got this! 🌟**", "warning");
+        }
+
+        function triggerUrgentReplan() {
+            addAIMessage("🚨 **URGENT REPLAN ACTIVATED**\n\n**Scenario:** Professor moved Math HW4 deadline UP by 6 hours!\n\n**AI Emergency Response (executed in 2.3 seconds):**\n⚡ **PRIORITY SHIFT:**\n• Math HW4 → URGENT (now top priority)\n• Gym moved: 3pm → 6pm\n• CS project → Tomorrow morning\n• Social time → Weekend\n\n⚡ **RESOURCE OPTIMIZATION:**\n• Ordered your favorite coffee (arriving in 15 min)\n• Booked quiet study room in library\n• Set focus timer for optimal 45-min sprints\n• Prepared Math formulas cheat sheet\n\n**New success probability: 89%** ✅\n\n**AI will handle everything - just focus on the math! 🎯**");
+            
+            // Show the floating urgent reminder too
+            setTimeout(() => {
+                showSmartReminder("⚡ **URGENT PLAN UPDATED!**\n\nMath deadline moved up - but don't panic!\n\nI've optimized everything:\n• 3 hours allocated (you need 2.5)\n• Perfect study environment secured\n• Energy snacks ordered\n• All distractions eliminated\n\n**Success probability: 89%** ✅", "warning");
+            }, 2000);
+        }
+
+        function showAutoReschedule() {
+            addAIMessage("🔄 **AUTO-RESCHEDULING DEMO**\n\n**AI continuously monitors and adapts:**\n\n**Trigger Examples:**\n• Low focus detected → Switch to easier tasks\n• High stress → Add breaks, reduce density\n• Energy peak → Move challenging work here\n• Deadline change → Instant priority rebalancing\n• Weather change → Indoor/outdoor activity swap\n• Social opportunity → Reschedule solo work\n\n**Live Demo:** Watch the next 30 seconds...");
+            
+            setTimeout(() => {
+                addAIMessage("🔄 **REAL-TIME RESCHEDULE**\n\n**Detected:** Your focus dropped (attention span: 15 min vs usual 45 min)\n\n**Instant AI Response:**\n✅ Paused complex CS debugging\n✅ Switched to lighter Physics reading\n✅ Added energizing 10-min walk\n✅ Moved video call to tomorrow (when you're sharper)\n✅ Scheduled power nap for 2:30pm\n\n**Success rate:** 72% → 94% improvement!");
+            }, 5000);
+        }
+
+        function regenerateSchedule() {
+            addAIMessage("🔄 Regenerating schedule with fresh AI analysis...\n\nConsidering:\n• Current time: " + new Date().toLocaleTimeString() + "\n• Remaining tasks\n• Your current energy level\n• Traffic/weather conditions\n• Social commitments\n\nNew optimized schedule ready!");
+        }
+
+        // Chat Functions
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message) {
+                addUserMessage(message);
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    respondToUser(message);
+                }, 1000);
+            }
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addAIMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.innerHTML = `<strong>AI Assistant:</strong> ${message}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function respondToUser(userMessage) {
+            const responses = {
+                'gym': "💪 I see you want to adjust gym time! Based on your energy patterns, I recommend 3pm for maximum effectiveness. Your endorphins will help with afternoon stress. Should I move it?",
+                'stressed': "😌 I detect stress! Let me adjust your schedule:\n\n• Added 15-min breaks between tasks\n• Moved difficult work to morning\n• Scheduled calming activities\n• Reduced task density by 20%\n\nFeeling better?",
+                'tired': "😴 Low energy detected! Adjusting plan:\n\n• Moved heavy tasks to tomorrow\n• Added power nap at 2pm\n• Simplified today's goals\n• Prioritized only essentials\n\nRest is productive too!",
+                'deadline': "⏰ Deadline pressure! Emergency optimization:\n\n• Cleared non-essential tasks\n• Added focus blocks\n• Minimized distractions\n• Set micro-deadlines\n\nYou've got this! I'll help you stay on track."
+            };
+            
+            let response = "🤖 I understand! Let me analyze your request and adjust your plan accordingly. Based on your patterns and current situation, I'm optimizing your schedule for maximum success and minimal stress.";
+            
+            for (const keyword in responses) {
+                if (userMessage.toLowerCase().includes(keyword)) {
+                    response = responses[keyword];
+                    break;
+                }
+            }
+            
+            addAIMessage(response);
+        }
+
+        function clearChat() {
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> Chat cleared! I'm here to help optimize your schedule, adapt to changes, and ensure you have the most productive day possible. What can I help you with?
+                </div>
+            `;
+        }
+
+        // Initialize with welcome message and live updates
+        window.addEventListener('load', function() {
+            // Initial AI message
+            setTimeout(() => {
+                addAIMessage("🚀 **AztecFlow AI System Online**\n\n✅ Canvas API connected\n✅ Notification system ready  \n✅ Stress monitoring active\n✅ Pattern analysis complete\n\nYour personalized schedule is ready! I've detected your Math HW4 due tomorrow and optimized your day for maximum productivity with minimal stress.");
+            }, 1000);
+
+            // Live demo updates
+            startLiveDemoUpdates();
+            
+            // Show notification permission request
+            setTimeout(() => {
+                if ("Notification" in window && Notification.permission === "default") {
+                    addAIMessage("📱 **Tip for Judges:** Click 'Smart Notifications Demo' to see real browser notifications!");
+                }
+            }, 5000);
+        });
+
+        function startLiveDemoUpdates() {
+            let updateCount = 0;
+            const updates = [
+                "🎓 Canvas sync: New assignment detected in Physics 221",
+                "📊 Stress level: Decreased to moderate (heart rate: 82 bpm)",
+                "⏰ Break reminder triggered - perfect timing detected",
+                "🧠 Focus score updated: 8.7/10 (excellent productivity window)",
+                "💧 Hydration reminder sent - 2 hours since last water break",
+                "🏃‍♀️ Gym energy optimization: 3pm slot confirmed as optimal"
+            ];
+
+            setInterval(() => {
+                if (updateCount < updates.length) {
+                    const status = document.getElementById('liveStatus');
+                    status.innerHTML = `<strong style="color: #22C55E;">🟢 Live Update</strong> | ${updates[updateCount]} | Active connections: 6`;
+                    updateCount++;
+                }
+            }, 15000); // Update every 15 seconds for demo
+
+            // Start smart reminder system
+            startSmartReminders();
+            
+            // Start auto-rescheduling demo
+            startAutoRescheduling();
+        }
+
+        function startSmartReminders() {
+            // Gym reminder demo
+            setTimeout(() => {
+                showSmartReminder("🏃‍♀️ **Time for Gym!**\n\nAI detected perfect conditions:\n• Energy level: High (89%)\n• Last workout: 2 days ago\n• Stress level: Moderate (gym will help!)\n• Weather: Perfect for outdoor walk to gym\n\nDon't worry about the CS project - I've moved it to tonight when you'll have post-workout mental clarity. Your brain works 23% better after exercise!\n\n**Go crush that workout! 💪**", "success");
+            }, 8000);
+
+            // Study focus reminder
+            setTimeout(() => {
+                showSmartReminder("🧠 **Perfect Study Window Detected!**\n\nYour optimal focus conditions are here:\n• Brain glucose levels: Peak\n• Distraction score: Minimal\n• Historical success rate: 94% at this time\n\nMath HW4 is queued up and ready. I've cleared your next 90 minutes and put your phone in focus mode.\n\n**You've got this! Deep work time 🎯**", "info");
+            }, 15000);
+
+            // Auto-reschedule reminder
+            setTimeout(() => {
+                showSmartReminder("⚡ **Smart Reschedule Complete!**\n\nDetected: You're feeling overwhelmed\n\n**Auto-adjustments made:**\n• Moved CS project deadline by 1 day\n• Split Math HW into 3 smaller sessions\n• Added 20-min meditation break\n• Postponed non-urgent email responses\n\nYour new success probability: 91% ↗️\n\n**Breathe easy - I've got your back! 🌟**", "warning");
+            }, 25000);
+        }
+
+        function startAutoRescheduling() {
+            // Simulate real-time rescheduling based on conditions
+            setTimeout(() => {
+                addAIMessage("🔄 **AUTO-RESCHEDULING IN PROGRESS**\n\n**Trigger:** Low focus detected (attention span: 12 min vs usual 45 min)\n\n**AI Response:**\n✅ Moved complex CS debugging to tomorrow morning\n✅ Switched to lighter task: Physics reading\n✅ Added 15-min energizing walk\n✅ Postponed video call to later when you're sharp\n\n**New plan success rate:** 88% → 95% ✨");
+            }, 18000);
+
+            setTimeout(() => {
+                addAIMessage("🎯 **PRIORITY SHIFT EXECUTED**\n\n**Trigger:** Canvas deadline moved up by 1 day\n\n**Smart Response:**\n• **URGENT:** Math HW4 now top priority\n• **MOVED:** Gym session from 3pm → 5pm\n• **ADDED:** Extra study block 2-4pm\n• **REMOVED:** Netflix break (rescheduled to weekend)\n\n**Stress optimization:** Added chocolate snack at 2:30pm (proven to help your Math performance by 15%) 🍫");
+            }, 35000);
+        }
+
+        function showSmartReminder(message, type) {
+            // Create floating reminder overlay
+            const reminder = document.createElement('div');
+            reminder.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                width: 350px;
+                padding: 1.5rem;
+                border-radius: 15px;
+                z-index: 1000;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+                backdrop-filter: blur(20px);
+                border: 2px solid;
+                animation: slideIn 0.5s ease-out;
+                cursor: pointer;
+            `;
+
+            if (type === 'success') {
+                reminder.style.background = 'linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(16, 185, 129, 0.8))';
+                reminder.style.borderColor = '#22C55E';
+            } else if (type === 'warning') {
+                reminder.style.background = 'linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(251, 191, 36, 0.8))';
+                reminder.style.borderColor = '#F59E0B';
+            } else {
+                reminder.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.8))';
+                reminder.style.borderColor = '#6366F1';
+            }
+
+            reminder.innerHTML = `
+                <div style="color: white; font-weight: 600; white-space: pre-line;">${message}</div>
+                <div style="text-align: right; margin-top: 1rem;">
+                    <button onclick="this.parentElement.parentElement.remove()" style="padding: 0.5rem 1rem; background: rgba(255,255,255,0.2); border: none; border-radius: 8px; color: white; cursor: pointer;">Got it! ✅</button>
+                </div>
+            `;
+
+            // Add CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            document.body.appendChild(reminder);
+
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (reminder.parentNode) {
+                    reminder.remove();
+                }
+            }, 10000);
+        }
+
+        // Heart Rate Integration Demo
+        function showHeartRateDemo() {
+            addAIMessage("⌚ **HEART RATE INTEGRATION EXPLAINED**\n\n**Real Implementation Options:**\n\n🔗 **Web APIs:**\n• Web Bluetooth API → Connect to Polar H10, Wahoo chest straps\n• Generic Sensors API → Access device heart rate sensors\n• WebUSB API → Connect to USB heart rate monitors\n\n📱 **Mobile Integration:**\n• Apple HealthKit → iPhone/Apple Watch data\n• Google Fit API → Android/Wear OS devices\n• Samsung Health → Galaxy Watch integration\n• Fitbit Web API → Fitbit device data\n\n💻 **Desktop Solutions:**\n• Bluetooth Low Energy (BLE) → Direct device connection\n• ANT+ USB dongles → Professional heart rate monitors\n• Camera-based PPG → Face detection heart rate (MediaPipe)\n\n**Demo Implementation:**\nCurrently using simulated data for demonstration. In production, we'd use:\n\n```javascript\n// Apple Watch integration example\nHealthKit.requestAuthorization()\n  .then(auth => HealthKit.readHeartRate())\n  .then(hr => updateAIPlanning(hr));\n```");
+
+            // Show real heart rate simulation
+            setTimeout(() => {
+                simulateRealHeartRate();
+            }, 3000);
+        }
+
+        function simulateRealHeartRate() {
+            addAIMessage("� **SIMULATING REAL HEART RATE DATA**\n\nConnecting to wearable device...");
+            
+            let heartRate = 75;
+            let counter = 0;
+            
+            const hrInterval = setInterval(() => {
+                // Simulate realistic heart rate changes
+                heartRate += (Math.random() - 0.5) * 8; // ±4 bpm variation
+                heartRate = Math.max(60, Math.min(120, heartRate)); // Keep realistic range
+                
+                counter++;
+                
+                // Update status with live heart rate
+                const status = document.getElementById('liveStatus');
+                status.innerHTML = `<strong style="color: #22C55E;">🟢 Live Heart Rate</strong> | ⌚ ${Math.round(heartRate)} bpm | Reading ${counter}/10 | AI analyzing...`;
+                
+                // AI responses based on heart rate
+                if (counter === 3 && heartRate > 90) {
+                    addAIMessage(`🚨 **AI DETECTED: Elevated heart rate (${Math.round(heartRate)} bpm)**\n\nPossible causes: Stress, caffeine, or excitement\n\n**Auto-adjustments:**\n• Added 10-min breathing break\n• Reduced task intensity\n• Suggested herbal tea instead of coffee\n\nMonitoring continues...`);
+                } else if (counter === 6 && heartRate < 70) {
+                    addAIMessage(`😴 **AI DETECTED: Low heart rate (${Math.round(heartRate)} bpm)**\n\nSuggests: Low energy or deep relaxation\n\n**AI recommendations:**\n• Perfect time for creative tasks\n• Avoid high-intensity gym workout\n• Consider light movement to energize\n\nOptimizing schedule for current energy level...`);
+                } else if (counter === 10) {
+                    clearInterval(hrInterval);
+                    addAIMessage(`✅ **HEART RATE ANALYSIS COMPLETE**\n\nAverage: ${Math.round(heartRate)} bpm\nVariability: Normal\nStress indication: Moderate\n\n**Schedule optimized based on biometric data!**\n\n💡 **Real Integration:** This would continuously run in background, automatically adjusting your schedule based on real-time heart rate patterns.`);
+                    
+                    // Reset status
+                    status.innerHTML = '<strong style="color: #22C55E;">🟢 Heart Rate Demo Complete</strong> | Ready for real device integration';
+                }
+            }, 1500); // Update every 1.5 seconds for demo
+        }
+
+        // Hackathon Demo Functions
+        function showTomorrowPlanner() {
+            addAIMessage("📅 **TOMORROW'S COMPLETE SCHEDULE** (Saturday, Nov 16)\n\n**🌅 Morning:**\n• 8:00 AM - Breakfast & coffee\n• 9:00 AM - CS Project work (2 hours)\n• 11:00 AM - Math HW4 completion (DUE TONIGHT!)\n\n**🏃‍♀️ Afternoon:**\n• 1:00 PM - Lunch break\n• 2:00 PM - Gym session (leg day)\n• 4:00 PM - Grocery shopping (weekly essentials)\n• 5:30 PM - Physics assignment reading\n\n**🌙 Evening:**\n• 7:00 PM - Dinner prep & cooking\n• 8:30 PM - Social time: Movie night with friends\n• 10:30 PM - Wind down & sleep prep\n\n**📚 Assignments Status:**\n• Math HW4: Due tonight 11:59 PM ⚠️\n• Physics Lab Report: Due Monday\n• CS Project: Due next Friday\n\n**Ready for demo!** Click 'HACKATHON DEMO' to see emergency rescheduling!");
+        }
+
+        function triggerHackathonDemo() {
+            // Step 1: Show the urgent change
+            addAIMessage("🚨 **EMERGENCY SCHEDULE CHANGE DETECTED**\n\nInput: 'URGENT - Hackathon tomorrow 9am-7pm'\n\n🤖 **AI ANALYSIS STARTING...**\n⏳ Analyzing current schedule...\n⏳ Detecting conflicts...\n⏳ Prioritizing critical deadlines...\n⏳ Calculating optimal adjustments...");
+
+            setTimeout(() => {
+                showScheduleConflicts();
+            }, 3000);
+        }
+
+        function showScheduleConflicts() {
+            addAIMessage("⚠️ **MAJOR CONFLICTS DETECTED**\n\n**Hackathon (9am-7pm) conflicts with:**\n🔴 CS Project work (9am-11am)\n🔴 Math HW4 (11am-12pm) - DUE TONIGHT!\n🔴 Gym session (2pm-3pm)\n🔴 Grocery shopping (4pm-5:30pm)\n🔴 Physics assignment (5:30pm-7pm)\n\n**⚡ EMERGENCY RESCHEDULING ACTIVATED**\n\n🧠 **AI Strategy:**\n✅ Keep critical Canvas deadline (Math HW4)\n✅ Shift non-urgent tasks to next week\n✅ Find micro-windows for essential tasks\n✅ Maintain work-life balance");
+
+            setTimeout(() => {
+                executeIntelligentReschedule();
+            }, 4000);
+        }
+
+        function executeIntelligentReschedule() {
+            addAIMessage("� **INTELLIGENT RESCHEDULING COMPLETE!**\n\n**📅 NEW SCHEDULE:**\n\n**🌅 MORNING:**\n• 8:00 AM - Quick breakfast\n• 9:00 AM - 7:00 PM: **HACKATHON** 🏆\n\n**🌙 EVENING (Critical Window):**\n• 7:00 PM - Dinner break (30 min)\n• 7:30 PM - Quick shower & refresh\n• 8:00 PM - **Math HW4 POWER SESSION** ⚡\n  (Canvas deadline tonight 11:59 PM)\n• 10:00 PM - Submit assignment ✅\n• 10:15 PM - Celebrate! 🎉\n\n**📦 POSTPONED TO NEXT WEEK:**\n• CS Project → Monday morning\n• Gym session → Sunday\n• Grocery shopping → Sunday afternoon\n• Physics assignment → Tuesday\n\n**🎯 SUCCESS PROBABILITY: 94%**");
+
+            // Show the critical Canvas deadline popup
+            setTimeout(() => {
+                showCriticalDeadlinePopup();
+            }, 2000);
+        }
+
+        function showCriticalDeadlinePopup() {
+            // Create the popup overlay
+            const popup = document.createElement('div');
+            popup.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 2000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                animation: fadeIn 0.5s ease-out;
+            `;
+
+            const popupContent = document.createElement('div');
+            popupContent.style.cssText = `
+                background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.9));
+                padding: 2rem;
+                border-radius: 20px;
+                max-width: 500px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+                border: 2px solid #EF4444;
+                color: white;
+            `;
+
+            popupContent.innerHTML = `
+                <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+                <h2 style="margin-bottom: 1rem; font-size: 1.5rem;">CRITICAL CANVAS DEADLINE!</h2>
+                <p style="font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.4;">
+                    <strong>Math HW4</strong> due <strong>TONIGHT 11:59 PM</strong><br>
+                    Only <span style="color: #FEF3C7; font-weight: bold;">3 hours remaining!</span>
+                </p>
+                <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                    <strong>🤖 AI EMERGENCY PLAN:</strong><br>
+                    <span style="color: #FEF3C7;">Complete assignment 9:00-10:00 PM</span><br>
+                    <span style="color: #FEF3C7;">After hackathon, before deadline</span><br>
+                    <span style="color: #FEF3C7;">Success probability: 94%</span>
+                </div>
+                <button onclick="acceptEmergencyPlan()" style="background: #22C55E; color: white; border: none; padding: 1rem 2rem; border-radius: 10px; font-size: 1.1rem; cursor: pointer; margin-right: 1rem; font-weight: bold;">
+                    ✅ Accept AI Plan
+                </button>
+                <button onclick="closePopup()" style="background: rgba(255,255,255,0.2); color: white; border: none; padding: 1rem 2rem; border-radius: 10px; font-size: 1.1rem; cursor: pointer;">
+                    Cancel
+                </button>
+            `;
+
+            popup.appendChild(popupContent);
+            document.body.appendChild(popup);
+
+            // Add the accept function to window
+            window.acceptEmergencyPlan = function() {
+                popup.remove();
+                showFinalOptimizedSchedule();
+            };
+
+            window.closePopup = function() {
+                popup.remove();
+            };
+
+            // Auto close after 15 seconds
+            setTimeout(() => {
+                if (popup.parentNode) {
+                    popup.remove();
+                    showFinalOptimizedSchedule();
+                }
+            }, 15000);
+        }
+
+        function showFinalOptimizedSchedule() {
+            addAIMessage("✅ **EMERGENCY PLAN ACCEPTED!**\n\n📱 **SMART NOTIFICATIONS SCHEDULED:**\n\n• 6:30 PM - 'Hackathon ending soon! Math HW prep reminder'\n• 7:00 PM - 'Time for dinner break - fuel up for assignment!'\n• 8:45 PM - 'Math HW4 starting in 15 minutes - ready?'\n• 9:00 PM - 'Math HW4 session begins! You've got this! 💪'\n• 9:45 PM - 'Almost done! 15 minutes remaining'\n• 10:00 PM - 'Time to submit! Check Canvas submission page'\n\n🎯 **HACKATHON DEMO SUCCESS:**\n• Critical deadline preserved ✅\n• Hackathon participation enabled ✅\n• Stress minimized with AI planning ✅\n• 94% success probability maintained ✅\n\n**The AI seamlessly handled your emergency schedule change while protecting what matters most!** 🚀");
+
+            // Update the status to show the new plan
+            setTimeout(() => {
+                const status = document.getElementById('liveStatus');
+                status.innerHTML = '<strong style="color: #22C55E;">🟢 Emergency Rescheduling Complete</strong> | Math HW4: 9-10 PM | Hackathon: 9 AM-7 PM | Success: 94%';
+            }, 2000);
+        }
+
+        // Add missing chat log function  
+        function addChatLog(message) {
+            addAIMessage(`📱 **Smart Reminder Sent:** ${message.split('\n')[0].replace(/\*\*/g, '')}`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AztecFlow - Wellness First Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #10B981;
+            --secondary-color: #6366F1;
+            --accent-color: #F59E0B;
+            --danger-color: #EF4444;
+            --success-color: #22C55E;
+            --text-light: #94A3B8;
+            --bg-dark: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .emergency-section {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .emergency-section h2 {
+            color: var(--danger-color);
+            margin-bottom: 1rem;
+        }
+
+        .emergency-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .wellness-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .wellness-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.05));
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .wellness-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .wellness-card.stress {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05));
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .wellness-card.focus {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .wellness-card.energy {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05));
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, var(--primary-color), #059669);
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-emergency {
+            background: linear-gradient(135deg, var(--danger-color), #DC2626);
+        }
+
+        .btn-emergency:hover {
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .mood-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .mood-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .insight-box {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .insight-positive {
+            background: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--primary-color);
+        }
+
+        .insight-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left-color: var(--accent-color);
+        }
+
+        .insight-info {
+            background: rgba(99, 102, 241, 0.1);
+            border-left-color: var(--secondary-color);
+        }
+
+        .auto-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .emergency-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Take a Breath, Aztec 🌸</h1>
+            <p>Friday, November 15, 2025 • You're doing great. One step at a time.</p>
+        </div>
+
+        <!-- Emergency Section -->
+        <div class="emergency-section">
+            <h2><i class="fas fa-heart"></i> Need Help Right Now?</h2>
+            <div class="emergency-buttons">
+                <button class="btn btn-emergency" onclick="panicAttackProtocol()">
+                    <i class="fas fa-heart"></i> Panic Attack Help
+                </button>
+                <button class="btn" onclick="startBreathingExercise()">
+                    <i class="fas fa-wind"></i> Breathing Exercise (2 min)
+                </button>
+                <button class="btn btn-secondary" onclick="quickGround54321()">
+                    <i class="fas fa-anchor"></i> 5-4-3-2-1 Grounding
+                </button>
+            </div>
+        </div>
+
+        <!-- Wellness Check-in -->
+        <div class="card">
+            <h2><i class="fas fa-heart" style="color: var(--primary-color);"></i> How are you feeling?</h2>
+            <div class="mood-buttons">
+                <button class="mood-btn" onclick="logMood('amazing')" style="background: rgba(34, 197, 94, 0.3); color: #22C55E;">
+                    😊 Amazing
+                </button>
+                <button class="mood-btn" onclick="logMood('good')" style="background: rgba(16, 185, 129, 0.3); color: #10B981;">
+                    🙂 Good
+                </button>
+                <button class="mood-btn" onclick="logMood('okay')" style="background: rgba(245, 158, 11, 0.3); color: #F59E0B;">
+                    😐 Okay
+                </button>
+                <button class="mood-btn" onclick="logMood('stressed')" style="background: rgba(239, 68, 68, 0.3); color: #EF4444;">
+                    😰 Stressed
+                </button>
+                <button class="mood-btn" onclick="logMood('anxious')" style="background: rgba(139, 69, 19, 0.3); color: #8B4513;">
+                    😟 Anxious
+                </button>
+                <button class="mood-btn" onclick="logMood('overwhelmed')" style="background: rgba(75, 85, 99, 0.3); color: #6B7280;">
+                    😵‍💫 Overwhelmed
+                </button>
+            </div>
+        </div>
+
+        <!-- Auto-Wellness Dashboard -->
+        <div class="wellness-grid">
+            <div class="wellness-card">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🧘‍♀️</div>
+                <h3 style="color: var(--primary-color);">Stress Level</h3>
+                <p style="color: var(--text-light);">Moderate</p>
+                <button class="btn" onclick="suggestStressRelief()" style="margin-top: 1rem;">
+                    Get Help
+                </button>
+            </div>
+
+            <div class="wellness-card focus">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">⏰</div>
+                <h3 style="color: var(--secondary-color);">Break Timer</h3>
+                <p style="color: var(--text-light);">Next in 22 min</p>
+                <button class="btn btn-secondary" onclick="adjustBreakTimer()" style="margin-top: 1rem;">
+                    Adjust
+                </button>
+            </div>
+
+            <div class="wellness-card energy">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">💪</div>
+                <h3 style="color: var(--accent-color);">Energy Level</h3>
+                <p style="color: var(--text-light);">Good for gym</p>
+                <button class="btn" onclick="gymReminder()" style="background: linear-gradient(135deg, var(--accent-color), #EAB308); margin-top: 1rem;">
+                    Set Reminder
+                </button>
+            </div>
+
+            <div class="wellness-card stress">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">❤️</div>
+                <h3 style="color: var(--danger-color);">Self-Care</h3>
+                <p style="color: var(--text-light);">Hydrate & stretch</p>
+                <button class="btn btn-emergency" onclick="selfCareReminder()" style="margin-top: 1rem;">
+                    Remind Me
+                </button>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="card">
+            <h2><i class="fas fa-brain" style="color: var(--secondary-color);"></i> AI Wellness Coach</h2>
+            
+            <div class="insight-box insight-positive">
+                <strong style="color: var(--primary-color);">🌱 Gentle Suggestion</strong><br>
+                <span style="color: var(--text-light);">You've been focused for 45 minutes. A 5-minute walk might help clear your mind and reduce anxiety.</span>
+                <div style="margin-top: 1rem;">
+                    <button class="btn" onclick="takeWalkBreak()">Take Walk Now</button>
+                    <button class="btn btn-secondary" onclick="postponeBreak()">5 More Minutes</button>
+                </div>
+            </div>
+
+            <div class="insight-box insight-info">
+                <strong style="color: var(--secondary-color);">🧠 Pattern Recognition</strong><br>
+                <span style="color: var(--text-light);">Your energy usually dips around 2pm. Would you like me to schedule a power nap or energizing snack?</span>
+            </div>
+        </div>
+
+        <!-- Auto-Managed Schedule -->
+        <div class="auto-flow">
+            <div class="card">
+                <h2><i class="fas fa-magic" style="color: var(--accent-color);"></i> Today's Auto-Flow</h2>
+                <p style="color: var(--text-light); margin-bottom: 1.5rem;">✨ No planning needed - just follow the gentle reminders:</p>
+                
+                <div class="insight-box insight-warning">
+                    <strong>🏃‍♀️ Movement Time: 3:00 PM</strong><br>
+                    <span style="color: var(--text-light);">Gym session based on your energy patterns</span>
+                </div>
+                
+                <div class="insight-box insight-positive">
+                    <strong>💧 Hydration Alerts: Every 2 hours</strong><br>
+                    <span style="color: var(--text-light);">Gentle reminders to drink water</span>
+                </div>
+                
+                <div class="insight-box insight-info">
+                    <strong>🌙 Wind-down: 9:00 PM</strong><br>
+                    <span style="color: var(--text-light);">Prepare for restful sleep</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-shield-heart" style="color: var(--danger-color);"></i> Mental Health Toolkit</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button class="btn" onclick="guidedMeditation()">
+                        <i class="fas fa-om"></i> 5-Min Meditation
+                    </button>
+                    <button class="btn btn-secondary" onclick="gratitudePractice()">
+                        <i class="fas fa-heart"></i> Gratitude Journal
+                    </button>
+                    <button class="btn btn-emergency" onclick="crisisSupport()">
+                        <i class="fas fa-phone"></i> Crisis Support
+                    </button>
+                    <button class="btn" onclick="progressiveMuscleRelaxation()">
+                        <i class="fas fa-spa"></i> Body Relaxation
+                    </button>
+                </div>
+
+                <div class="insight-box insight-positive">
+                    <strong style="color: var(--success-color);">💚 Daily Affirmation</strong><br>
+                    <p style="color: var(--text-light); font-style: italic; margin: 0.5rem 0;">
+                        "I am doing my best with what I have today. Small steps forward are still progress. I am worthy of kindness, especially from myself."
+                    </p>
+                    <button class="btn btn-secondary" onclick="newAffirmation()">
+                        <i class="fas fa-refresh"></i> New Affirmation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Anxiety and Mental Health Functions
+        function panicAttackProtocol() {
+            alert("🫁 BREATHE WITH ME:\n\n1. Breathe in for 4 seconds\n2. Hold for 4 seconds\n3. Breathe out for 6 seconds\n\nRepeat until you feel calmer.\n\nYou are safe. This will pass. ❤️");
+        }
+
+        function startBreathingExercise() {
+            alert("🌸 Let's breathe together:\n\n• Find a comfortable position\n• Close your eyes or soften your gaze\n• Follow the rhythm: In for 4, hold for 4, out for 6\n\nI'll guide you through this. You've got this! 💚");
+        }
+
+        function quickGround54321() {
+            alert("🌟 5-4-3-2-1 Grounding:\n\nName:\n• 5 things you can see\n• 4 things you can touch\n• 3 things you can hear\n• 2 things you can smell\n• 1 thing you can taste\n\nTake your time. You're safe. 🌈");
+        }
+
+        function logMood(mood) {
+            const responses = {
+                amazing: "🎉 That's wonderful! Let's keep this energy flowing!",
+                good: "😊 Great to hear! What's contributing to your good mood?",
+                okay: "💙 That's perfectly valid. Some days are just okay, and that's fine.",
+                stressed: "🤗 I hear you. Let's find some ways to ease that stress.",
+                anxious: "💚 Anxiety is tough. Would you like some grounding exercises?",
+                overwhelmed: "🫂 Feeling overwhelmed is hard. Let's break things down into smaller steps."
+            };
+            alert(responses[mood] || "Thank you for sharing how you feel. 💙");
+        }
+
+        function suggestStressRelief() {
+            const suggestions = [
+                "Take 5 deep breaths",
+                "Drink a glass of water slowly",
+                "Step outside for fresh air",
+                "Listen to calming music",
+                "Do gentle neck stretches",
+                "Write down 3 things you're grateful for"
+            ];
+            const random = suggestions[Math.floor(Math.random() * suggestions.length)];
+            alert(`🌿 Stress relief suggestion:\n\n${random}\n\nTake your time. You don't have to do everything at once. 💚`);
+        }
+
+        function takeWalkBreak() {
+            alert("🚶‍♀️ Perfect choice!\n\n• Walk for 5-10 minutes\n• Focus on your surroundings\n• Breathe naturally\n• No need to think about work\n\nI'll be here when you get back! 🌟");
+        }
+
+        function postponeBreak() {
+            alert("⏰ Okay, I'll remind you in 5 minutes.\n\nRemember: Your wellbeing matters more than any task. Take care of yourself! 💙");
+        }
+
+        function gymReminder() {
+            alert("💪 Gym reminder set!\n\nI'll gently remind you at 3:00 PM based on your energy levels. Movement is medicine for both body and mind! 🌟");
+        }
+
+        function guidedMeditation() {
+            alert("🧘‍♀️ 5-Minute Guided Meditation:\n\n1. Sit comfortably\n2. Close your eyes\n3. Focus on your breath\n4. When thoughts come, gently return to breathing\n5. Be kind to yourself\n\nYou're taking time for your mental health. That's beautiful. 🌸");
+        }
+
+        function gratitudePractice() {
+            alert("💚 Gratitude Practice:\n\nThink of 3 things you're grateful for today:\n\n1. Something small (like a warm cup of coffee)\n2. Someone in your life\n3. Something about yourself\n\nGratitude rewires our brains for happiness. 🌟");
+        }
+
+        function crisisSupport() {
+            alert("🆘 Crisis Support Resources:\n\n• National Suicide Prevention Lifeline: 988\n• Crisis Text Line: Text HOME to 741741\n• International Association for Suicide Prevention: https://www.iasp.info/resources/Crisis_Centres/\n\nYou matter. Your life has value. Help is available. 💙");
+        }
+
+        function newAffirmation() {
+            const affirmations = [
+                "I am exactly where I need to be in this moment.",
+                "My feelings are valid, and it's okay to feel them.",
+                "I choose progress over perfection.",
+                "I am learning and growing every day.",
+                "I deserve kindness, especially from myself.",
+                "My mental health is a priority, not a luxury.",
+                "I have overcome challenges before, and I can do it again.",
+                "It's okay to rest. Rest is productive too."
+            ];
+            const random = affirmations[Math.floor(Math.random() * affirmations.length)];
+            alert(`✨ Your new affirmation:\n\n"${random}"\n\nRepeat this to yourself throughout the day. You deserve these kind words. 💚`);
+        }
+
+        // Auto-wellness features
+        function adjustBreakTimer() {
+            alert("⏰ Break timer adjusted!\n\nI'll remind you every 25 minutes, but feel free to take breaks whenever you need them. Your wellbeing comes first! 🌟");
+        }
+
+        function selfCareReminder() {
+            alert("💧 Self-care reminder set!\n\nI'll gently remind you to:\n• Drink water\n• Stretch your body\n• Check in with your feelings\n\nYou're worth taking care of! 💙");
+        }
+
+        function progressiveMuscleRelaxation() {
+            alert("🧘‍♂️ Progressive Muscle Relaxation:\n\n• Start with your toes - tense for 5 seconds, then relax\n• Move up through your legs, torso, arms, and face\n• Notice the difference between tension and relaxation\n\nThis helps release physical stress and calm your mind. 🌿");
+        }
+    </script>
+</body>
+</html>

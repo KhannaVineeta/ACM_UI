@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AztecFlow - AI Personalized Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --secondary-color: #10B981;
+            --accent-color: #F59E0B;
+            --danger-color: #EF4444;
+            --success-color: #22C55E;
+            --text-light: #94A3B8;
+            --bg-dark: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .ai-status {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.1));
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .task-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item.urgent {
+            border-left-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-left-color: var(--success-color);
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .time-block {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            margin-right: 1rem;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.05));
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: center;
+        }
+
+        .insight-card.productivity {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .insight-card.health {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05));
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .chat-container {
+            grid-column: span 2;
+            max-height: 400px;
+        }
+
+        .chat-messages {
+            height: 250px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            border-radius: 12px;
+        }
+
+        .message.ai {
+            background: rgba(99, 102, 241, 0.2);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .message.user {
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-container {
+                grid-column: span 1;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>AI Planner for Aztec 🤖</h1>
+            <p>Friday, November 15, 2025 • Your AI assistant has planned your perfect day</p>
+        </div>
+
+        <!-- AI Status -->
+        <div class="ai-status">
+            <h3><i class="fas fa-robot" style="color: var(--primary-color);"></i> AI is actively planning your day based on:</h3>
+            <p style="color: var(--text-light); margin-top: 0.5rem;">
+                Your energy patterns • Canvas deadlines • Gym schedule • Sleep data • Focus times • Stress levels
+            </p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="action-btn" onclick="generateDayPlan()">
+                <i class="fas fa-magic"></i><br>Generate Today's Plan
+            </div>
+            <div class="action-btn" onclick="optimizeSchedule()">
+                <i class="fas fa-brain"></i><br>AI Optimize Schedule
+            </div>
+            <div class="action-btn" onclick="adaptToPriorities()">
+                <i class="fas fa-bullseye"></i><br>Adapt to Priorities
+            </div>
+            <div class="action-btn" onclick="emergencyReplan()">
+                <i class="fas fa-exclamation-triangle"></i><br>Emergency Replan
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- AI Generated Schedule -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-calendar-alt" style="color: var(--primary-color);"></i> AI-Generated Schedule</h2>
+                    <button class="btn btn-sm" onclick="regenerateSchedule()">
+                        <i class="fas fa-refresh"></i> Regenerate
+                    </button>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">9:00</div>
+                    <div>
+                        <strong>Deep Work: CS Project</strong><br>
+                        <small style="color: var(--text-light);">AI detected optimal focus time</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">11:00</div>
+                    <div>
+                        <strong>Break + Hydration</strong><br>
+                        <small style="color: var(--text-light);">Auto-scheduled recovery</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">11:15</div>
+                    <div>
+                        <strong>Math HW4 (Due Tomorrow!)</strong><br>
+                        <small style="color: var(--danger-color);">Canvas deadline detected</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">3:00</div>
+                    <div>
+                        <strong>Gym Session</strong><br>
+                        <small style="color: var(--text-light);">Energy peak predicted</small>
+                    </div>
+                </div>
+                
+                <div class="schedule-item">
+                    <div class="time-block">7:00</div>
+                    <div>
+                        <strong>Social Time: Coffee with Sarah</strong><br>
+                        <small style="color: var(--text-light);">Stress relief scheduled</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-lightbulb" style="color: var(--accent-color);"></i> AI Insights & Predictions</h2>
+                </div>
+                
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--secondary-color);">
+                    <strong style="color: var(--secondary-color);">🎯 Productivity Prediction</strong><br>
+                    <span style="color: var(--text-light);">Based on your patterns, you'll be 85% more productive if you tackle CS project at 9am instead of afternoon</span>
+                </div>
+                
+                <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; border-left: 4px solid var(--accent-color);">
+                    <strong style="color: var(--accent-color);">⚠️ Conflict Alert</strong><br>
+                    <span style="color: var(--text-light);">Math deadline conflicts with gym time. AI suggests completing math by 2pm to avoid stress</span>
+                </div>
+                
+                <div style="background: rgba(99, 102, 241, 0.1); padding: 1rem; border-radius: 12px; border-left: 4px solid var(--primary-color);">
+                    <strong style="color: var(--primary-color);">🧠 Smart Suggestion</strong><br>
+                    <span style="color: var(--text-light);">Your focus drops at 2pm usually. Perfect time for gym instead of studying</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intelligence Dashboard -->
+        <div class="insights-grid">
+            <div class="insight-card">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📈</div>
+                <h3 style="color: var(--secondary-color);">Success Rate</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--secondary-color);">94%</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">AI plans you actually complete</p>
+            </div>
+            
+            <div class="insight-card productivity">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚀</div>
+                <h3 style="color: var(--primary-color);">Focus Score</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color);">8.7/10</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">Today's predicted productivity</p>
+            </div>
+            
+            <div class="insight-card health">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">💪</div>
+                <h3 style="color: var(--accent-color);">Energy Level</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--accent-color);">High</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">Perfect for challenging tasks</p>
+            </div>
+            
+            <div class="insight-card">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏰</div>
+                <h3 style="color: var(--secondary-color);">Time Saved</h3>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--secondary-color);">2.3hrs</div>
+                <p style="color: var(--text-light); font-size: 0.9rem;">This week vs manual planning</p>
+            </div>
+        </div>
+
+        <!-- AI Chat Assistant -->
+        <div class="card chat-container">
+            <div class="card-header">
+                <h2><i class="fas fa-comments" style="color: var(--primary-color);"></i> AI Planning Assistant</h2>
+                <button class="btn btn-sm" onclick="clearChat()">
+                    <i class="fas fa-trash"></i> Clear
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> Good morning! I've analyzed your Canvas deadlines, sleep patterns, and energy levels. Your Math HW4 is due tomorrow - I've scheduled it for 11:15am when your analytical thinking peaks. Want me to adjust anything?
+                </div>
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> I noticed you usually feel stressed around 2pm. I've moved your gym session to 3pm instead of evening. This will boost your energy for the rest of the day. Sound good?
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Tell me about your priorities, energy, or any changes needed..." onkeypress="handleEnter(event)">
+                <button class="btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Planning Functions
+        function generateDayPlan() {
+            addAIMessage("🤖 Generating optimized day plan based on your patterns...\n\n✅ Analyzed Canvas deadlines\n✅ Checked your energy cycles\n✅ Factored in gym schedule\n✅ Optimized for productivity\n\nNew plan generated! Math HW moved to morning peak focus time, gym positioned for energy boost, social time for stress relief.");
+        }
+
+        function optimizeSchedule() {
+            addAIMessage("🧠 Schedule optimized! Key changes:\n\n• Moved challenging tasks to 9-11am (your peak focus)\n• Positioned gym at 3pm to combat afternoon energy dip\n• Added buffer time between tasks\n• Scheduled breaks based on your attention span\n\nProductivity score increased from 7.2 to 8.7!");
+        }
+
+        function adaptToPriorities() {
+            addAIMessage("🎯 Priorities adapted! I've:\n\n• Prioritized Math HW (due tomorrow) over CS project\n• Allocated extra time for complex tasks\n• Moved less urgent items to tomorrow\n• Ensured all deadlines are met\n\nYour success rate for this plan: 94%");
+        }
+
+        function emergencyReplan() {
+            addAIMessage("🚨 Emergency replan activated! What happened?\n\n• Unexpected meeting?\n• Feeling overwhelmed?\n• Task taking longer?\n• Energy levels changed?\n\nTell me what's going on and I'll instantly reorganize your day to accommodate the change.");
+        }
+
+        function regenerateSchedule() {
+            addAIMessage("🔄 Regenerating schedule with fresh AI analysis...\n\nConsidering:\n• Current time: " + new Date().toLocaleTimeString() + "\n• Remaining tasks\n• Your current energy level\n• Traffic/weather conditions\n• Social commitments\n\nNew optimized schedule ready!");
+        }
+
+        // Chat Functions
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message) {
+                addUserMessage(message);
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    respondToUser(message);
+                }, 1000);
+            }
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addAIMessage(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.innerHTML = `<strong>AI Assistant:</strong> ${message}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function respondToUser(userMessage) {
+            const responses = {
+                'gym': "💪 I see you want to adjust gym time! Based on your energy patterns, I recommend 3pm for maximum effectiveness. Your endorphins will help with afternoon stress. Should I move it?",
+                'stressed': "😌 I detect stress! Let me adjust your schedule:\n\n• Added 15-min breaks between tasks\n• Moved difficult work to morning\n• Scheduled calming activities\n• Reduced task density by 20%\n\nFeeling better?",
+                'tired': "😴 Low energy detected! Adjusting plan:\n\n• Moved heavy tasks to tomorrow\n• Added power nap at 2pm\n• Simplified today's goals\n• Prioritized only essentials\n\nRest is productive too!",
+                'deadline': "⏰ Deadline pressure! Emergency optimization:\n\n• Cleared non-essential tasks\n• Added focus blocks\n• Minimized distractions\n• Set micro-deadlines\n\nYou've got this! I'll help you stay on track."
+            };
+            
+            let response = "🤖 I understand! Let me analyze your request and adjust your plan accordingly. Based on your patterns and current situation, I'm optimizing your schedule for maximum success and minimal stress.";
+            
+            for (const keyword in responses) {
+                if (userMessage.toLowerCase().includes(keyword)) {
+                    response = responses[keyword];
+                    break;
+                }
+            }
+            
+            addAIMessage(response);
+        }
+
+        function clearChat() {
+            document.getElementById('chatMessages').innerHTML = `
+                <div class="message ai">
+                    <strong>AI Assistant:</strong> Chat cleared! I'm here to help optimize your schedule, adapt to changes, and ensure you have the most productive day possible. What can I help you with?
+                </div>
+            `;
+        }
+
+        // Initialize with welcome message
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                addAIMessage("🚀 Your AI planner is active! I've created today's schedule by analyzing:\n\n• Canvas deadlines (Math HW due tomorrow!)\n• Your historical productivity patterns\n• Energy levels and focus windows\n• Stress indicators and recovery needs\n\nEverything is optimized automatically. Just tell me if anything changes!");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
